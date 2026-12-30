@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数学Ⅱのお部屋</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* ボタニカル・ティールーム カラーパレット */
+            --bg: #f4f7f5;
+            --surface: #ffffff;
+            --surface-soft: #e9f0ec;
+            --surface-light: #dce6e0;
+            --card: rgba(255, 255, 255, 0.94);
+            --line: rgba(46, 94, 78, 0.16);
+            --sage: #2e5e4e;          /* メインの深いグリーン */
+            --sage-strong: #1e4236;   /* 濃いフォレストグリーン */
+            --mint: #5c8a78;          /* ミントセージ */
+            --gold: #b58d53;          /* アンティークゴールド */
+            --cream: #1f2e28;         /* テキスト用ダークグリーン */
+            --muted: #5b6e66;         /* 補助テキスト */
+            --shadow: 0 14px 32px rgba(30, 66, 54, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(92, 138, 120, 0.12), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(181, 141, 83, 0.10), transparent 28%),
+                linear-gradient(180deg, #f8faf9 0%, #f1f6f3 50%, #f6f9f7 100%);
+            color: var(--cream);
+            min-width: 1024px;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Noto Serif JP', serif;
+            letter-spacing: 0.04em;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .nav-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 8px 24px rgba(30, 66, 54, 0.06);
+        }
+
+        .nav-link {
+            position: relative;
+            padding-bottom: 0.25rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.25s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -0.15rem;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--sage), transparent);
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.25s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--sage-strong);
+        }
+
+        .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+        .hero-section {
+            position: relative;
+            padding: 6rem 1rem 4rem;
+            background-image:
+                linear-gradient(rgba(244, 247, 245, 0.84), rgba(235, 242, 238, 0.90)),
+                url('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .hero-section::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 120px;
+            background: linear-gradient(to top, rgba(246, 249, 247, 1), rgba(246, 249, 247, 0));
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 1.2rem;
+            border: 1px solid rgba(46, 94, 78, 0.25);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--sage);
+            font-size: 0.92rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-title {
+            font-size: clamp(2.8rem, 5vw, 4.8rem);
+            line-height: 1.15;
+            color: var(--sage-strong);
+            margin-top: 1.4rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 3px 10px rgba(255,255,255,0.5);
+        }
+
+        .glass-card, .info-box, .lesson-box, .section-shell, .tool-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .info-box {
+            padding: 1.6rem;
+            height: 100%;
+        }
+
+        .info-label {
+            color: var(--sage);
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.7rem;
+            font-weight: 600;
+        }
+
+        .info-box strong,
+        .info-box p {
+            color: var(--cream);
+        }
+
+        .lesson-box {
+            margin-top: 1.8rem;
+            padding: 1.7rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-box::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 5px;
+            background: linear-gradient(180deg, var(--sage), var(--gold));
+        }
+
+        .lesson-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            padding: 1.2rem 1rem;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(233,240,236,0.75));
+            border: 1px solid rgba(46, 94, 78, 0.14);
+            text-decoration: none;
+            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+
+        .lesson-step:hover {
+            transform: translateY(-4px);
+            border-color: var(--sage);
+            background: linear-gradient(180deg, rgba(46, 94, 78, 0.08), rgba(181, 141, 83, 0.06));
+        }
+
+        .section-shell {
+            padding: 0.4rem;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px;
+            padding: 1.15rem 1.4rem;
+            background: linear-gradient(90deg, rgba(46, 94, 78, 0.09), rgba(255,255,255,0.85));
+            border: 1px solid transparent;
+            color: var(--sage-strong);
+        }
+
+        .accordion-header:hover {
+            border-color: rgba(46, 94, 78, 0.25);
+            background: linear-gradient(90deg, rgba(46, 94, 78, 0.14), rgba(255,255,255,0.95));
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 1.2rem 0.6rem 0.8rem;
+        }
+
+        .accordion-content.active {
+            display: block;
+        }
+
+        .unit-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        .unit-section {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(46, 94, 78, 0.12);
+            border-radius: 20px;
+            padding: 0.8rem;
+        }
+
+        .unit-header {
+            background: linear-gradient(90deg, rgba(46, 94, 78, 0.12), rgba(181, 141, 83, 0.10));
+            margin: 0.25rem 0;
+            font-weight: 600;
+            color: var(--sage-strong);
+            cursor: pointer;
+            padding: 0.9rem 1rem;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--sage);
+        }
+
+        .unit-header:hover {
+            background: linear-gradient(90deg, rgba(46, 94, 78, 0.18), rgba(181, 141, 83, 0.16));
+        }
+
+        .section-header {
+            font-size: 0.92rem;
+            margin: 0.45rem 0 0.35rem 0.4rem;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 0.75rem 0.85rem;
+            border-radius: 14px;
+            background-color: rgba(255,255,255,0.95);
+            border: 1px solid rgba(46, 94, 78, 0.10);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .section-header:hover {
+            border-color: rgba(46, 94, 78, 0.3);
+            color: var(--sage-strong);
+            background-color: rgba(46, 94, 78, 0.06);
+        }
+
+        .unit-header::after,
+        .section-header::after {
+            content: '＋';
+            font-size: 1rem;
+            opacity: 0.75;
+            color: var(--sage);
+        }
+
+        .unit-header.active::after,
+        .section-header.active::after {
+            content: '－';
+        }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.55rem 0.75rem;
+            color: var(--cream);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            margin-bottom: 0.15rem;
+            margin-left: 0.75rem;
+        }
+
+        .link-item:hover {
+            background-color: rgba(46, 94, 78, 0.08);
+            transform: translateX(2px);
+        }
+
+        .item-link-text {
+            flex-grow: 1;
+            text-decoration: none;
+            color: inherit;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .item-link-text:hover {
+            color: var(--sage);
+            text-decoration: underline;
+            text-underline-offset: 0.18rem;
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+        }
+
+        .progress-checkbox {
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            accent-color: var(--sage);
+            flex-shrink: 0;
+        }
+
+        .tool-card {
+            display: block;
+            padding: 1.1rem;
+            text-align: center;
+            text-decoration: none;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--sage);
+        }
+
+        .tools-wrap {
+            padding: 2rem;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(233, 240, 236, 0.95));
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        footer {
+            background: linear-gradient(180deg, rgba(220, 230, 224, 0.95), rgba(206, 219, 211, 0.98));
+            color: var(--sage-strong);
+            padding: 3rem;
+            text-align: center;
+            margin-top: 4rem;
+            border-top: 1px solid var(--line);
+        }
+
+        .fine-line {
+            border-bottom: 1px solid var(--line);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .accent-color {
+            color: var(--sage);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex justify-around items-center py-4 font-semibold tracking-wider">
+                <a href="#" class="nav-link">TOP</a>
+                <a href="#checking" class="nav-link">Checking</a>
+                <a href="#thinking" class="nav-link">Thinking</a>
+                <a href="#reflection" class="nav-link">Answer Keys</a>
+                <a href="#slide" class="nav-link">Reflection</a>
+                <a href="#print" class="nav-link">Print</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="max-w-6xl mx-auto px-4 text-center relative z-10">
+            <div class="hero-badge serif">
+                <span>Mathematics Ⅱ</span>
+            </div>
+
+            <h1 class="hero-title serif">数学Ⅱのお部屋</h1>
+
+            <div class="max-w-5xl mx-auto px-0 mt-10">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="info-box text-left">
+                        <p class="info-label serif">News</p>
+                        <p class="font-bold text-xl serif">問題集 提出のお知らせ</p>
+                        <p class="text-sm mt-1 muted">範囲：第1章 式と証明（p.6～p.20）<br>提出日：次回の授業で提出してください</p>
+                        <div class="link-item font-bold text-lg serif mt-2 ml-0 pl-0">
+                            <a href="#" target="_blank" class="item-link-text accent-color">自習課題 解答例（PDF）</a>
+                        </div>
+                    </div>
+                    <div class="info-box text-left">
+                        <p class="info-label serif">What the test will cover</p>
+                        <div class="grid grid-cols-1 gap-3 text-sm">
+                            <div>
+                                <p class="font-bold text-xl border-b pb-1 mb-2 serif" style="border-color: var(--line);">数学Ⅱ</p>
+                                <p>第1章 式と証明 〜 第2章 複素数と方程式</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lesson-box text-left">
+                    <p class="font-bold text-xl mb-4 flex items-center serif accent-color">
+                        <span class="mr-3 text-2xl">🌿</span>Today's Lesson
+                    </p>
+                    <div class="grid grid-cols-4 gap-4">
+                        <a href="https://canva.link/rgj44wxj6xq717p" target="_blank" class="lesson-step">
+                            <span class="text-3xl mb-2">🍵</span>
+                            <span class="font-bold serif">Checking</span>
+                            <span class="text-xs muted">学習中のスライド</span>
+                        </a>
+                        <a href="#" target="_blank" class="lesson-step">
+                            <span class="text-3xl mb-2">📖</span>
+                            <span class="font-bold serif">Thinking</span>
+                            <span class="text-xs muted">思考の時間</span>
+                        </a>
+                        <a href="https://separate-stealer-fc8.notion.site/No-2-43631ef08b9480cab83dee04f5e80d58?source=copy_link" target="_blank" class="lesson-step">
+                            <span class="text-3xl mb-2">🗝️</span>
+                            <span class="font-bold serif">Answer Keys</span>
+                            <span class="text-xs muted">問の解答</span>
+                        </a>
+                        <a href="https://school-ai-app.mingaku.net/redirect?ref=schools/QOgzZ0izMPg47RT963BT/prompts/qQzxSFupD6NyxMXon1OD" target="_blank" class="lesson-step">
+                            <span class="text-3xl mb-2">🌱</span>
+                            <span class="font-bold serif">Reflection</span>
+                            <span class="text-xs muted">振り返り</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-10 py-12">
+
+        <!-- Checking Section -->
+        <section id="checking" class="mb-12 fine-line pb-6">
+            <div class="section-shell">
+                <div class="accordion-header text-3xl font-bold serif" onclick="toggleAccordion('checking-content')">
+                    <span><span class="section-icon">🍵</span>Checking</span>
+                    <span class="arrow transition-transform">▼</span>
+                </div>
+                <div id="checking-content" class="accordion-content">
+                    <div class="unit-grid-3">
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'chk-c1')">１章：式と証明</div>
+                            <div id="chk-c1" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/f3soi0rq554ykw6" target="_blank" class="item-link-text">1節 式と計算</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/7sk8do2gouik28k" target="_blank" class="item-link-text">2節 等式・不等式の証明</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'chk-c2')">２章：複素数と方程式</div>
+                            <div id="chk-c2" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 複素数と2次方程式の解</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/mdxitma4blfufsa" target="_blank" class="item-link-text">2節 高次方程式</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'chk-c3')">３章：図形と方程式</div>
+                            <div id="chk-c3" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/kk2p1yomxi7hiuq" target="_blank" class="item-link-text">1節 点と直線</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/4ikuk4pihsu7ycq" target="_blank" class="item-link-text">2節 円</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3節 軌跡と領域</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'chk-c4')">４章：三角関数</div>
+                            <div id="chk-c4" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/9898es4tr1omj6p" target="_blank" class="item-link-text">1節 三角関数</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://canva.link/47tswzt3icxwvme" target="_blank" class="item-link-text">2節 加法定理</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'chk-c5')">５章：指数関数と対数関数</div>
+                            <div id="chk-c5" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 指数関数</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 対数関数</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'chk-c6')">６章：微分法と積分法</div>
+                            <div id="chk-c6" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 微分係数と導関数</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 関数の値の変化</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3節 積分法</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thinking Section -->
+        <section id="thinking" class="mb-12 fine-line pb-6">
+            <div class="section-shell">
+                <div class="accordion-header text-3xl font-bold serif" onclick="toggleAccordion('thinking-content')">
+                    <span><span class="section-icon">📖</span>Thinking</span>
+                    <span class="arrow transition-transform">▼</span>
+                </div>
+                <div id="thinking-content" class="accordion-content">
+                    <div class="unit-grid-3">
+                        <!-- 第1章 -->
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'thk-c1')">１章：式と証明</div>
+                            <div id="thk-c1" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c1-s1')">1節 式と計算</div>
+                                <div id="thk-c1-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVGlSdqfo=/?share_link_id=826172146504" target="_blank" class="item-link-text">1. 3次式の展開と因数分解</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVGk2DMJ0=/?share_link_id=59537443677" target="_blank" class="item-link-text">2. 二項定理</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVGkX2NZw=/?share_link_id=297409293342" target="_blank" class="item-link-text">3. 多項式の割り算</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVGkX7FqU=/?share_link_id=313345425596" target="_blank" class="item-link-text">4. 分数式とその計算</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVGkXDsv8=/?share_link_id=699773206074" target="_blank" class="item-link-text">5. 恒等式</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c1-s2')">2節 等式・不等式の証明</div>
+                                <div id="thk-c1-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVHe0bfO0=/?share_link_id=58876995744" target="_blank" class="item-link-text">6. 等式の証明</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://miro.com/app/board/uXjVHe7hOBA=/?share_link_id=200760427599" target="_blank" class="item-link-text">7. 不等式の証明</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 第2章 -->
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'thk-c2')">２章：複素数と方程式</div>
+                            <div id="thk-c2" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c2-s1')">1節 複素数と2次方程式の解</div>
+                                <div id="thk-c2-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1. 複素数とその計算</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2. 2次方程式の解</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3. 解と係数の関係</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c2-s2')">2節 高次方程式</div>
+                                <div id="thk-c2-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">4. 剰余の定理と因数定理</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">5. 高次方程式</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 第3章 -->
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'thk-c3')">３章：図形と方程式</div>
+                            <div id="thk-c3" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c3-s1')">1節 点と直線</div>
+                                <div id="thk-c3-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1. 直線上の点</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2. 平面上の点</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3. 直線の方程式</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">4. 2直線の関係</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c3-s2')">2節 円</div>
+                                <div id="thk-c3-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">5. 円の方程式</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">6. 円と直線</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">7. 2つの円</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c3-s3')">3節 軌跡と領域</div>
+                                <div id="thk-c3-s3" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">8. 軌跡と方程式</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">9. 不等式の表す領域</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 第4章 -->
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'thk-c4')">４章：三角関数</div>
+                            <div id="thk-c4" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c4-s1')">1節 三角関数</div>
+                                <div id="thk-c4-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1. 角の拡張</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2. 三角関数</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3. 三角関数の性質</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">4. 三角関数のグラフ</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">5. 三角関数の応用</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c4-s2')">2節 加法定理</div>
+                                <div id="thk-c4-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">6. 加法定理</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">7. 加法定理の応用</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 第5章 -->
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'thk-c5')">５章：指数関数と対数関数</div>
+                            <div id="thk-c5" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c5-s1')">1節 指数関数</div>
+                                <div id="thk-c5-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1. 指数の拡張</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2. 指数関数</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c5-s2')">2節 対数関数</div>
+                                <div id="thk-c5-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3. 対数とその性質</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">4. 対数関数</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">5. 常用対数</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 第6章 -->
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'thk-c6')">６章：微分法と積分法</div>
+                            <div id="thk-c6" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c6-s1')">1節 微分係数と導関数</div>
+                                <div id="thk-c6-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1. 微分係数</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2. 導関数とその計算</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3. 接線の方程式</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c6-s2')">2節 関数の値の変化</div>
+                                <div id="thk-c6-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">4. 関数の増減と極大・極小</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">5. 関数の増減・グラフの応用</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'thk-c6-s3')">3節 積分法</div>
+                                <div id="thk-c6-s3" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">6. 不定積分</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">7. 定積分</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">8. 定積分と面積</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Answer Keys Section -->
+        <section id="reflection" class="mb-12 fine-line pb-6">
+            <div class="section-shell">
+                <div class="accordion-header text-3xl font-bold serif" onclick="toggleAccordion('reflection-content')">
+                    <span><span class="section-icon">🗝️</span>Answer Keys</span>
+                    <span class="arrow transition-transform">▼</span>
+                </div>
+                <div id="reflection-content" class="accordion-content">
+                    <div class="unit-grid-3">
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ans-c1')">１章：式と証明</div>
+                            <div id="ans-c1" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c1-s1')">1節 式と計算</div>
+                                <div id="ans-c1-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://separate-stealer-fc8.notion.site/41531ef08b94834982d2810ba1ecb5ac?source=copy_link" target="_blank" class="item-link-text">No.1</a></div>
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://separate-stealer-fc8.notion.site/No-2-34031ef08b9480539166e55a992dadce?source=copy_link" target="_blank" class="item-link-text">No.2</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c1-s2')">2節 等式・不等式の証明</div>
+                                <div id="ans-c1-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ans-c2')">２章：複素数と方程式</div>
+                            <div id="ans-c2" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c2-s1')">1節 複素数と2次方程式の解</div>
+                                <div id="ans-c2-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c2-s2')">2節 高次方程式</div>
+                                <div id="ans-c2-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ans-c3')">３章：図形と方程式</div>
+                            <div id="ans-c3" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c3-s1')">1節 点と直線</div>
+                                <div id="ans-c3-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c3-s2')">2節 円</div>
+                                <div id="ans-c3-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c3-s3')">3節 軌跡と領域</div>
+                                <div id="ans-c3-s3" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ans-c4')">４章：三角関数</div>
+                            <div id="ans-c4" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c4-s1')">1節 三角関数</div>
+                                <div id="ans-c4-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c4-s2')">2節 加法定理</div>
+                                <div id="ans-c4-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ans-c5')">５章：指数関数と対数関数</div>
+                            <div id="ans-c5" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c5-s1')">1節 指数関数</div>
+                                <div id="ans-c5-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c5-s2')">2節 対数関数</div>
+                                <div id="ans-c5-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ans-c6')">６章：微分法と積分法</div>
+                            <div id="ans-c6" class="hidden mt-1">
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c6-s1')">1節 微分係数と導関数</div>
+                                <div id="ans-c6-s1" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c6-s2')">2節 関数の値の変化</div>
+                                <div id="ans-c6-s2" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                                <div class="section-header" onclick="toggleNested(this, 'ans-c6-s3')">3節 積分法</div>
+                                <div id="ans-c6-s3" class="hidden">
+                                    <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">No.1</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reflection Section -->
+        <section id="slide" class="mb-12 fine-line pb-6">
+            <div class="section-shell">
+                <div class="accordion-header text-3xl font-bold serif" onclick="toggleAccordion('slide-content')">
+                    <span><span class="section-icon">🌱</span>Reflection</span>
+                    <span class="arrow transition-transform">▼</span>
+                </div>
+                <div id="slide-content" class="accordion-content">
+                    <div class="unit-grid-3">
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ref-c1')">１章：式と証明</div>
+                            <div id="ref-c1" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="https://school-ai-app.mingaku.net/redirect?ref=schools/QOgzZ0izMPg47RT963BT/prompts/zodHvZ3kVd43pEge2vGx" target="_blank" class="item-link-text">1節 式と計算</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 等式・不等式の証明</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ref-c2')">２章：複素数と方程式</div>
+                            <div id="ref-c2" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 複素数と2次方程式の解</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 高次方程式</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ref-c3')">３章：図形と方程式</div>
+                            <div id="ref-c3" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 点と直線</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 円</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3節 軌跡と領域</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ref-c4')">４章：三角関数</div>
+                            <div id="ref-c4" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 三角関数</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 加法定理</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ref-c5')">５章：指数関数と対数関数</div>
+                            <div id="ref-c5" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 指数関数</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 対数関数</a></div>
+                            </div>
+                        </div>
+                        <div class="unit-section">
+                            <div class="unit-header" onclick="toggleNested(this, 'ref-c6')">６章：微分法と積分法</div>
+                            <div id="ref-c6" class="hidden mt-1">
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">1節 微分係数と導関数</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">2節 関数の値の変化</a></div>
+                                <div class="link-item"><input type="checkbox" class="progress-checkbox"><a href="#" target="_blank" class="item-link-text">3節 積分法</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Print Section -->
+        <section id="print" class="mb-12">
+            <div class="section-shell">
+                <div class="accordion-header text-3xl font-bold serif" onclick="toggleAccordion('print-content')">
+                    <span><span class="section-icon">🖨️</span>Print</span>
+                    <span class="arrow transition-transform">▼</span>
+                </div>
+                <div id="print-content" class="accordion-content">
+                    <div class="unit-section">
+                        <div class="link-item">
+                            <input type="checkbox" class="progress-checkbox">
+                            <a href="2次関数 自習課題 answer.pdf" target="_blank" class="item-link-text">第1章 式と証明 復習プリント 解答</a>
+                        </div>
+                        <div class="link-item">
+                            <input type="checkbox" class="progress-checkbox">
+                            <a href="不等式 自習課題 answer.pdf" target="_blank" class="item-link-text">第2章 複素数と方程式 演習プリント 解答</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learning Tools -->
+        <section id="tools" class="mb-12">
+            <div class="tools-wrap">
+                <h3 class="text-2xl font-bold mb-5 flex items-center serif accent-color">
+                    <span class="mr-3">🌿</span>Learning Tools
+                </h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <a href="https://examist.jp/category/mathematics/" target="_blank" class="tool-card">
+                        <p class="font-bold text-lg serif accent-color">受験の月</p>
+                        <p class="text-xs muted mt-1">受験に向けた幅広い問題が！</p>
+                    </a>
+                    <a href="https://hiraocafe.com/note/note.html" target="_blank" class="tool-card">
+                        <p class="font-bold text-lg serif accent-color">おいしい数学</p>
+                        <p class="text-xs muted mt-1">基本から入試問題まで！</p>
+                    </a>
+                    <a href="https://www.desmos.com/calculator?lang=ja" target="_blank" class="tool-card">
+                        <p class="font-bold text-lg serif accent-color">Desmos</p>
+                        <p class="text-xs muted mt-1">グラフが簡単に描ける</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="text-2xl mb-2 serif accent-color">数学Ⅱのお部屋</p>
+        <p>&copy; 2026 数学Ⅱのお部屋 - Botanical Tea Room Style</p>
+    </footer>
+
+    <script>
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            if (!content) return;
+
+            const header = content.previousElementSibling;
+            const arrow = header ? header.querySelector('.arrow') : null;
+
+            content.classList.toggle('active');
+
+            if (arrow) {
+                arrow.style.transform = content.classList.contains('active')
+                    ? 'rotate(180deg)'
+                    : 'rotate(0deg)';
+            }
+        }
+
+        function toggleNested(headerEl, id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+
+            el.classList.toggle('hidden');
+            headerEl.classList.toggle('active');
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+
+                e.preventDefault();
+
+                const targetId = href.substring(1);
+                const targetElement = document.getElementById(targetId);
+
+                if (targetElement) {
+                    const offset = 95;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = targetElement.getBoundingClientRect().top;
+                    const elementPosition = elementRect - bodyRect;
+                    const offsetPosition = elementPosition - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+
+                    const content = document.getElementById(targetId + '-content');
+                    if (content && !content.classList.contains('active')) {
+                        toggleAccordion(targetId + '-content');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
