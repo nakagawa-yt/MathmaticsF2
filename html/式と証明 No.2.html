@@ -176,6 +176,119 @@
       transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
+    .header-goal-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
+      transition: transform 0.15s ease;
+    }
+    .header-goal-btn:hover { transform: translateY(-1px); }
+    .header-goal-btn.show { display: inline-flex; }
+
+    /* クリアページ（GOAL画面）専用スタイル */
+    .goal-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .goal-hero {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 48%, #ECFDF5 100%);
+      border: 2.5px solid #F59E0B;
+      border-radius: var(--radius-xl);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.16);
+      margin-bottom: 18px;
+    }
+
+    .goal-crown {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .goal-log-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+
+    .goal-log-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .goal-log-expr {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0;
+    }
+
+    .goal-log-ans {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--indigo-dark);
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+
+    .summary-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .form-placeholder {
+      border: 2px dashed #94A3B8;
+      border-radius: var(--radius-lg);
+      background: var(--surface-soft);
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .form-iframe {
+      width: 100%;
+      height: 640px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: #fff;
+    }
+
     .main-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1321,6 +1434,9 @@
           <div class="mission-bar-track">
             <div class="mission-bar-fill" id="mission-bar-fill"></div>
           </div>
+          <button class="header-goal-btn" id="header-goal-btn" onclick="switchMode(3)">
+            🏆 クリアページへ
+          </button>
         </div>
       </div>
 
@@ -1352,9 +1468,14 @@
       </div>
       <div id="m2-body"></div>
     </section>
+
+    <!-- クリアページ（GOAL画面） -->
+    <section class="panel" id="panel-goal"></section>
   </main>
 
   <script>
+    const GOOGLE_FORM_URL = "https://forms.gle/MoEmmG57doMFRgrx6";
+
     /* =====================================================================
        1. 柴犬の先生「シバ先生」インラインSVG（5表情）
     ===================================================================== */
@@ -1548,7 +1669,7 @@
     ===================================================================== */
     const MISSIONS = [
       {
-        id: 0, code: 'Mission 1', level: 1, levelLabel: 'Lv.1 ガイド充実',
+        id: 0, code: 'Mission 1',
         short: '(x + 2y − z)⁵ の x²y²z',
         c1: 1, s2: 1, c2: 2, s3: -1, c3: 1, hasZ: true, n: 5,
         p: 2, q: 2, r: 1,
@@ -1560,7 +1681,7 @@
         ]
       },
       {
-        id: 1, code: 'Mission 2', level: 2, levelLabel: 'Lv.2 ヒント少なめ',
+        id: 1, code: 'Mission 2',
         short: '(2x − y + z)⁴ の x²yz',
         c1: 2, s2: -1, c2: 1, s3: 1, c3: 1, hasZ: true, n: 4,
         p: 2, q: 1, r: 1,
@@ -1572,19 +1693,19 @@
         ]
       },
       {
-        id: 2, code: 'Mission 3', level: 3, levelLabel: 'Lv.3 式ヒントなし',
-        short: '(x − 2y + 3)⁵ の xy²',
+        id: 2, code: 'Mission 3',
+        short: '(x − 2y + 3)⁵ の x²y²',
         c1: 1, s2: -1, c2: 2, s3: 1, c3: 3, hasZ: false, n: 5,
-        p: 1, q: 2, r: 2,
-        targetText: 'x y² の項の係数',
+        p: 2, q: 2, r: 1,
+        targetText: 'x² y² の項の係数',
         mistakes: [
-          { title: '❌ ミス①（定数 +3 の累乗忘れ）', calc: '30 × 1 × 4 × <span class="strike-wrong">3</span> ＝ <span class="strike-wrong">360</span>', note: '残り2箱は +3 を選ぶから、3² ＝ 9 を掛けるよ！' },
-          { title: '❌ ミス②（マイナスの偶数乗ミス）', calc: '30 × 1 × <span class="strike-wrong">(−4)</span> × 9 ＝ <span class="strike-wrong">−1080</span>', note: '(−2)² はマイナスを偶数回（2回）かけるから ＋4 だよ！' },
-          { title: '❌ ミス③（並べ方ミス）', calc: '<span class="strike-wrong">60</span> × 1 × 4 × 9 ＝ <span class="strike-wrong">2160</span>', note: '定数 +3 の 2箱分（2!）も分母に入れて 5!/(1!2!2!) ＝ 30 だよ！' }
+          { title: '❌ ミス①（定数 +3 の掛け忘れ）', calc: '30 × 1 × 4 × <span class="strike-wrong">1</span> ＝ <span class="strike-wrong">120</span>', note: '残り1箱は定数 +3 を選ぶから、3¹ ＝ 3 を忘れずに掛けよう！' },
+          { title: '❌ ミス②（マイナスの偶数乗ミス）', calc: '30 × 1 × <span class="strike-wrong">(−4)</span> × 3 ＝ <span class="strike-wrong">−360</span>', note: '(−2)² はマイナスを偶数回（2回）かけるから ＋4 だよ！' },
+          { title: '❌ ミス③（2の2乗忘れ）', calc: '30 × 1 × <span class="strike-wrong">(−2)</span> × 3 ＝ <span class="strike-wrong">−180</span>', note: '(−2y)² の数字 2 にも 2乗（(−2)² ＝ 4）をかけよう！' }
         ]
       },
       {
-        id: 3, code: 'Mission 4', level: 4, levelLabel: 'Lv.4 ノーヒント挑戦',
+        id: 3, code: 'Mission 4',
         short: '(2x − 3y − z)⁴ の xy²z',
         c1: 2, s2: -1, c2: 3, s3: -1, c3: 1, hasZ: true, n: 4,
         p: 1, q: 2, r: 1,
@@ -1656,6 +1777,8 @@
       const done = state.m2.clearedSet.filter(Boolean).length;
       document.getElementById('mission-meter-text').textContent = `ミッション達成: ${done} / ${MISSIONS.length}`;
       document.getElementById('mission-bar-fill').style.width = `${(done / MISSIONS.length) * 100}%`;
+      const goalBtn = document.getElementById('header-goal-btn');
+      if (goalBtn) goalBtn.classList.toggle('show', done === MISSIONS.length);
     }
 
     function switchMode(m) {
@@ -1664,8 +1787,11 @@
       document.getElementById('tab-2').classList.toggle('active', m === 2);
       document.getElementById('panel-1').classList.toggle('active', m === 1);
       document.getElementById('panel-2').classList.toggle('active', m === 2);
+      document.getElementById('panel-goal').classList.toggle('active', m === 3);
       if (m === 1) renderMode1();
-      else renderMode2();
+      else if (m === 2) renderMode2();
+      else renderGoalPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchM2Submode(sub) {
@@ -1678,142 +1804,126 @@
     /* =====================================================================
        5. モード1：「🔴🔵🟡 2色・3色 箱選びラボ」
     ===================================================================== */
-    function resetM1Boxes() {
-      const m = state.m1;
-      if (m.autoTimer) { clearTimeout(m.autoTimer); m.autoTimer = null; }
-      const n = m.is3Color ? (m.p + m.q + m.r) : (m.p + m.q);
-      m.boxes = Array(n).fill(null);
-      m.showPatterns = false;
-      m.cancelState = 'idle';
-
-      // p=0 の場合の自動進行
-      if (m.p === 0) {
-        if (!m.is3Color) {
-          m.boxes = Array(n).fill('b');
-          m.step = 3;
-        } else if (m.q === 0) {
-          m.boxes = Array(n).fill('y');
-          m.step = 3;
-        } else {
-          m.step = 2;
-        }
-      } else {
-        m.step = 1;
+    function clearM1Timer() {
+      if (state.m1.autoTimer) {
+        clearTimeout(state.m1.autoTimer);
+        state.m1.autoTimer = null;
       }
     }
 
+    function resetM1Boxes(keepCancel = false) {
+      clearM1Timer();
+      const n = state.m1.p + state.m1.q + (state.m1.is3Color ? state.m1.r : 0);
+      state.m1.boxes = Array(n).fill(null);
+      state.m1.step = 1;
+      state.m1.showPatterns = false;
+      if (!keepCancel) state.m1.cancelState = 'idle';
+    }
+
     function setM1ColorMode(is3) {
-      if (state.m1.is3Color === is3) return;
+      clearM1Timer();
       state.m1.is3Color = is3;
-      if (is3) { state.m1.p = 2; state.m1.q = 2; state.m1.r = 1; }
-      else { state.m1.p = 3; state.m1.q = 2; state.m1.r = 0; }
+      if (is3) {
+        state.m1.p = 2; state.m1.q = 2; state.m1.r = 1;
+      } else {
+        state.m1.p = 3; state.m1.q = 2; state.m1.r = 0;
+      }
       resetM1Boxes();
       renderMode1();
     }
 
     function applyM1Preset(p, q, r) {
-      state.m1.is3Color = true;
-      state.m1.p = p; state.m1.q = q; state.m1.r = r;
+      state.m1.p = p;
+      state.m1.q = q;
+      state.m1.r = state.m1.is3Color ? r : 0;
       resetM1Boxes();
       renderMode1();
     }
 
     function adjustM1Count(key, delta) {
-      const m = state.m1;
-      const next = { p: m.p, q: m.q, r: m.is3Color ? m.r : 0 };
-      next[key] += delta;
-      if (next[key] < 0) return;
-      const total = next.p + next.q + next.r;
-      const minTotal = m.is3Color ? 3 : 2;
-      if (total < minTotal || total > 6) return;
-      m.p = next.p; m.q = next.q; m.r = next.r;
+      const m1 = state.m1;
+      const curN = m1.p + m1.q + (m1.is3Color ? m1.r : 0);
+      const nextVal = m1[key] + delta;
+      const nextN = curN + delta;
+      const minEach = 1;
+      const minTotal = m1.is3Color ? 3 : 2;
+      if (nextVal < minEach || nextN < minTotal || nextN > 6) return;
+      m1[key] = nextVal;
       resetM1Boxes();
       renderMode1();
     }
 
     function clickM1Box(idx) {
-      const m = state.m1;
-      if (m.autoTimer || m.step === 3) return;
+      const m1 = state.m1;
+      if (m1.autoTimer || m1.step === 3) return;
+      const curVal = m1.boxes[idx];
 
-      if (m.step === 1) {
-        if (m.boxes[idx] === 'r') {
-          m.boxes[idx] = null;
-          renderMode1();
-          return;
+      if (m1.step === 1) {
+        // Step 1: 赤玉(a)を置く／外す
+        if (curVal === 'r') {
+          m1.boxes[idx] = null;
+        } else if (curVal === null) {
+          const curR = m1.boxes.filter(x => x === 'r').length;
+          if (curR < m1.p) m1.boxes[idx] = 'r';
         }
-        if (m.boxes[idx] !== null) return;
-        const curR = m.boxes.filter(x => x === 'r').length;
-        if (curR < m.p) {
-          m.boxes[idx] = 'r';
-          if (curR + 1 === m.p) {
-            if (!m.is3Color) {
-              // 2色モード：残りを自動で青玉に
-              renderMode1();
-              m.autoTimer = setTimeout(() => {
-                m.boxes = m.boxes.map(x => x === null ? 'b' : x);
-                m.step = 3;
-                m.autoTimer = null;
-                renderMode1();
-              }, 320);
-              return;
-            } else {
-              // 3色モード：q=0なら即黄玉へ、そうでなければStep 2へ
-              if (m.q === 0) {
-                renderMode1();
-                m.autoTimer = setTimeout(() => {
-                  m.boxes = m.boxes.map(x => x === null ? 'y' : x);
-                  m.step = 3;
-                  m.autoTimer = null;
-                  renderMode1();
-                }, 320);
-                return;
-              } else {
-                m.step = 2;
-              }
-            }
-          }
-          renderMode1();
-        }
-      } else if (m.step === 2) {
-        if (m.boxes[idx] === 'b') {
-          m.boxes[idx] = null;
-          renderMode1();
-          return;
-        }
-        if (m.boxes[idx] !== null) return;
-        const curB = m.boxes.filter(x => x === 'b').length;
-        if (curB < m.q) {
-          m.boxes[idx] = 'b';
-          if (curB + 1 === m.q) {
-            // 残りを自動で黄玉に
+        const newR = m1.boxes.filter(x => x === 'r').length;
+        if (newR === m1.p) {
+          if (m1.is3Color) {
+            m1.step = 2;
             renderMode1();
-            m.autoTimer = setTimeout(() => {
-              m.boxes = m.boxes.map(x => x === null ? 'y' : x);
-              m.step = 3;
-              m.autoTimer = null;
+          } else {
+            // 2色モード：残りの箱を光らせて自動で青玉(b)を入れる
+            renderMode1();
+            m1.autoTimer = setTimeout(() => {
+              m1.boxes = m1.boxes.map(x => (x === null ? 'b' : x));
+              m1.step = 3;
+              m1.autoTimer = null;
+              launchConfetti(28);
               renderMode1();
-            }, 320);
-            return;
+            }, 520);
           }
-          renderMode1();
+          return;
         }
+        renderMode1();
+      } else if (m1.step === 2 && m1.is3Color) {
+        // Step 2: 残りの箱に青玉(b)を置く／外す
+        if (curVal === 'b') {
+          m1.boxes[idx] = null;
+        } else if (curVal === null) {
+          const curB = m1.boxes.filter(x => x === 'b').length;
+          if (curB < m1.q) m1.boxes[idx] = 'b';
+        }
+        const newB = m1.boxes.filter(x => x === 'b').length;
+        if (newB === m1.q) {
+          // 残りの箱を光らせて自動で黄玉(c)を入れる
+          renderMode1();
+          m1.autoTimer = setTimeout(() => {
+            m1.boxes = m1.boxes.map(x => (x === null ? 'y' : x));
+            m1.step = 3;
+            m1.autoTimer = null;
+            launchConfetti(36);
+            renderMode1();
+          }, 520);
+          return;
+        }
+        renderMode1();
       }
     }
 
-    function autoPlaceM1() {
-      const m = state.m1;
-      if (m.autoTimer) { clearTimeout(m.autoTimer); m.autoTimer = null; }
-      const arr = [];
-      for (let i = 0; i < m.p; i++) arr.push('r');
-      for (let i = 0; i < m.q; i++) arr.push('b');
-      if (m.is3Color) for (let i = 0; i < m.r; i++) arr.push('y');
-      // Fisher-Yates shuffle
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      m.boxes = arr;
-      m.step = 3;
+    function randomCompleteM1() {
+      clearM1Timer();
+      const m1 = state.m1;
+      const rCount = m1.is3Color ? m1.r : 0;
+      const all = generatePermutations(m1.p, m1.q, rCount);
+      if (all.length === 0) return;
+      const pick = all[Math.floor(Math.random() * all.length)];
+      m1.boxes = pick.slice();
+      m1.step = 3;
+      renderMode1();
+    }
+
+    function resetM1Interactive() {
+      resetM1Boxes(true);
       renderMode1();
     }
 
@@ -1822,98 +1932,143 @@
       renderMode1();
     }
 
-    function triggerCancelAnim() {
-      const m = state.m1;
-      if (m.cancelState === 'done') {
-        m.cancelState = 'idle';
-        renderMode1();
-        return;
-      }
-      m.cancelState = 'animating';
+    function runCancelAnimation() {
+      if (state.m1.cancelState === 'animating') return;
+      state.m1.cancelState = 'animating';
       renderMode1();
       setTimeout(() => {
-        if (state.m1.cancelState === 'animating') {
+        if (state.mode === 1 && state.m1.cancelState === 'animating') {
           state.m1.cancelState = 'done';
           renderMode1();
         }
-      }, 420);
+      }, 650);
     }
 
-    function toggleDevCoeff() {
+    function toggleM1DevCoeff() {
       state.m1.devCoeffOn = !state.m1.devCoeffOn;
       renderMode1();
     }
 
     function renderMode1() {
       const panel = document.getElementById('panel-1');
-      const m = state.m1;
-      const n = m.is3Color ? (m.p + m.q + m.r) : (m.p + m.q);
-      const rem1 = n - m.p;
-      const c1Val = nCr(n, m.p);
-      const c2Val = m.is3Color ? nCr(rem1, m.q) : 1;
-      const totalWays = m.is3Color ? multinomial(n, m.p, m.q, m.r) : nCr(n, m.p);
+      const m1 = state.m1;
+      const is3 = m1.is3Color;
+      const p = m1.p;
+      const q = m1.q;
+      const r = is3 ? m1.r : 0;
+      const n = p + q + r;
 
-      const curR = m.boxes.filter(x => x === 'r').length;
-      const curB = m.boxes.filter(x => x === 'b').length;
-      const curY = m.boxes.filter(x => x === 'y').length;
+      if (m1.boxes.length !== n) {
+        m1.boxes = Array(n).fill(null);
+        m1.step = 1;
+      }
 
-      // シバ先生の動的メッセージ
-      let shibaMsg = '', shibaMood = 'normal';
-      if (!m.is3Color) {
-        if (m.step === 1) {
-          shibaMsg = `まずは2色モード（二項）で復習しよう！${n}箱の中から赤玉(a)を ${m.p}個 置いてみてね。`;
-          shibaMood = 'cheer';
+      const curR = m1.boxes.filter(x => x === 'r').length;
+      const curB = m1.boxes.filter(x => x === 'b').length;
+      const remainAfterR = n - p;
+      const c1Val = nCr(n, p);
+      const c2Val = is3 ? nCr(remainAfterR, q) : 1;
+      const totalWays = multinomial(n, p, q, r);
+
+      const exprTop = is3
+        ? `<span class="math">(<var>a</var> + <var>b</var> + <var>c</var>)<sup>${n}</sup></span>`
+        : `<span class="math">(<var>a</var> + <var>b</var>)<sup>${n}</sup></span>`;
+      const termHtml = formatAbcTerm(p, q, r, is3);
+
+      // シバ先生のガイド文
+      let shibaMood = 'normal';
+      let shibaMsg = '';
+      if (!is3) {
+        if (m1.step === 1) {
+          shibaMsg = `まずは前時の復習！2色モードで赤玉(a)を ${p}箱 に置いてみよう。残りは自動で青玉(b)になるよ！`;
         } else {
-          shibaMsg = `バッチリ！赤玉を置いたら残りは自動で青玉(b)に決まるから、${htmlComb(n, m.p)} ＝ ${totalWays}通り だね！`;
           shibaMood = 'happy';
+          shibaMsg = `バッチリ！次は上のスイッチで「3色玉モード（多項）」に切り替えて、同じ操作感で多項定理を体感しよう！`;
         }
       } else {
-        if (m.step === 1) {
-          shibaMsg = `3色玉モードだよ！まずはStep 1：${n}箱の中から赤玉(a)を ${m.p}個 タップして置いてみよう！`;
+        if (m1.step === 1) {
+          shibaMsg = `3色玉モードだよ！まずはStep 1：${n}個の箱から赤玉(a)を ${p}箱 タップして置いてみよう！`;
+        } else if (m1.step === 2) {
           shibaMood = 'cheer';
-        } else if (m.step === 2) {
-          shibaMsg = `ナイス！赤玉の置き方は ${htmlComb(n, m.p)} ＝ ${c1Val}通り。次は残った ${rem1}箱 に青玉(b)を ${m.q}個 置こう！`;
-          shibaMood = 'surprised';
+          shibaMsg = `いい感じ！赤の選び方は ${htmlComb(n, p)} ＝ ${c1Val}通り！次は残った ${remainAfterR}箱 に青玉(b)を ${q}個 置いてみよう！`;
         } else {
-          shibaMsg = `完成！青玉を置いたら残りの ${m.r}箱 は自動で黄玉(c)に決まるんだ！下の「式の一致パネル」で約分も見てみよう！`;
           shibaMood = 'happy';
+          shibaMsg = `完成！2段階の箱選びと、下の「階乗公式」がピッタリ同じ ${totalWays}通り になるのを約分アニメで確かめてみよう！`;
         }
       }
 
-      // ステップバナー
-      let liveBanner = '';
-      if (m.step === 1) {
-        const leftR = m.p - curR;
-        liveBanner = leftR > 0
-          ? `<div class="step-live-banner red">🔴 Step 1：空いている箱をタップして、赤玉(a)をあと <strong>${leftR}個</strong> 置こう！</div>`
-          : `<div class="step-live-banner yellow">✨ 赤玉 ${m.p}個 完了！ あと <strong>${rem1}箱</strong>！ <span class="count-pop-badge">${htmlComb(n, m.p)} ＝ ${c1Val}通り</span></div>`;
-      } else if (m.step === 2) {
-        const leftB = m.q - curB;
-        liveBanner = leftB > 0
-          ? `<div class="step-live-banner blue">🔵 Step 2：あと <strong>${rem1}箱</strong> に青玉(b)をあと <strong>${leftB}個</strong> 置こう！ <span class="count-pop-badge">Step 1：${htmlComb(n, m.p)} ＝ ${c1Val}通り</span></div>`
-          : `<div class="step-live-banner yellow">✨ あと <strong>${m.r}箱</strong> は自動で黄玉(c)に決定！ <span class="count-pop-badge">${htmlComb(rem1, m.q)} ＝ ${c2Val}通り</span></div>`;
+      // プリセットチップ
+      const presets = is3
+        ? [
+            { label: '赤2・青2・黄1（基本5箱）', p: 2, q: 2, r: 1 },
+            { label: '赤2・青1・黄1（4箱）', p: 2, q: 1, r: 1 },
+            { label: '赤3・青2・黄1（6箱）', p: 3, q: 2, r: 1 }
+          ]
+        : [
+            { label: '赤3・青2（5箱）', p: 3, q: 2, r: 0 },
+            { label: '赤2・青2（4箱）', p: 2, q: 2, r: 0 },
+            { label: '赤4・青2（6箱）', p: 4, q: 2, r: 0 }
+          ];
+
+      // ライブ案内バナー
+      let liveBannerHtml = '';
+      if (m1.step === 1) {
+        if (curR === p && !is3) {
+          liveBannerHtml = `
+            <div class="step-live-banner blue">
+              <span class="count-pop-badge">${htmlComb(n, p)} ＝ ${c1Val}通り</span>
+              <span>あと ${q}箱は自動で青玉(b)が入るよ！</span>
+            </div>
+          `;
+        } else {
+          liveBannerHtml = `
+            <div class="step-live-banner red">
+              <span>🔴 Step 1：赤玉(a)をあと <strong>${p - curR}個</strong> 置こう！（現在 ${curR} / ${p}個）</span>
+            </div>
+          `;
+        }
+      } else if (m1.step === 2 && is3) {
+        if (curB === q) {
+          liveBannerHtml = `
+            <div class="step-live-banner yellow">
+              <span class="count-pop-badge">${htmlComb(remainAfterR, q)} ＝ ${c2Val}通り</span>
+              <span>あと ${r}箱は自動で黄玉(c)に決まるよ！</span>
+            </div>
+          `;
+        } else {
+          liveBannerHtml = `
+            <div class="step-live-banner blue">
+              <span class="count-pop-badge">赤：${htmlComb(n, p)} ＝ ${c1Val}通り</span>
+              <span>🔵 あと ${remainAfterR}箱！青玉(b)をあと <strong>${q - curB}個</strong> 置こう（現在 ${curB} / ${q}個）</span>
+            </div>
+          `;
+        }
       } else {
-        liveBanner = m.is3Color
-          ? `<div class="step-live-banner green">🎉 完成！ ${htmlComb(n, m.p)} ＝ ${c1Val}通り × ${htmlComb(rem1, m.q)} ＝ ${c2Val}通り → <span class="count-pop-badge">全部で ${totalWays}通り！</span></div>`
-          : `<div class="step-live-banner green">🎉 完成！残りの箱は自動で青玉(b)に決定！ <span class="count-pop-badge">${htmlComb(n, m.p)} ＝ 全部で ${totalWays}通り！</span></div>`;
+        liveBannerHtml = `
+          <div class="step-live-banner green">
+            <span>🎉 完成！できた項は ${termHtml} ！</span>
+            <span class="count-pop-badge">並べ方は全部で ${totalWays}通り</span>
+          </div>
+        `;
       }
 
-      // 全パターン一覧（ボタン押下時のみ表示）
+      // 残り自動確定のハイライト判定
+      const isAutoFilling = Boolean(m1.autoTimer);
+
+      // 全パターン一覧（ボタン押下時のみ展開）
       let patHtml = '';
-      if (m.showPatterns) {
-        const allPats = generatePermutations(m.p, m.q, m.is3Color ? m.r : 0);
-        const curKey = m.step === 3 ? m.boxes.join('') : '';
+      if (m1.showPatterns) {
+        const allPats = generatePermutations(p, q, r);
+        const curKey = m1.step === 3 ? m1.boxes.join('') : '';
         patHtml = `
           <div class="patterns-area">
-            <div class="patterns-header">
-              ${formatAbcTerm(m.p, m.q, m.r, m.is3Color)} ができる全パターン一覧（全 ${allPats.length}通り）
-            </div>
+            <div class="patterns-header">全パターン一覧（${termHtml} になる並び：全部で ${allPats.length}通り）</div>
             <div class="patterns-grid">
               ${allPats.map((pat, i) => {
                 const isCur = curKey && pat.join('') === curKey;
                 const dots = pat.map(ch => {
-                  const letter = ch === 'r' ? 'a' : (ch === 'b' ? 'b' : 'c');
-                  return `<span class="pat-dot ${ch}">${letter}</span>`;
+                  const lbl = ch === 'r' ? 'a' : (ch === 'b' ? 'b' : 'c');
+                  return `<span class="pat-dot ${ch}">${lbl}</span>`;
                 }).join('');
                 return `
                   <div class="pat-card ${isCur ? 'is-current' : ''}">
@@ -1927,147 +2082,105 @@
         `;
       }
 
-      // 右カード：階乗公式（約分アニメーション）
+      // 下部右：階乗公式＆約分アニメーション
       let rightFormulaHtml = '';
-      if (!m.is3Color) {
+      if (is3) {
+        const cCls = m1.cancelState === 'animating' ? 'canceling' : (m1.cancelState === 'done' ? 'canceled' : '');
         rightFormulaHtml = `
           <div class="formula-expr">
-            <span class="math">${htmlFrac(`${n}!`, `${m.p}!${m.q}!`)} ＝ <strong style="color:var(--indigo-dark); font-size:1.25em;">${totalWays}</strong></span>
-          </div>
-          <div style="font-size:12.5px; font-weight:700; color:var(--text-sub); text-align:center;">
-            2色モードの分母は ${m.p}!${m.q}!。3色玉モードにすると分母に黄玉の階乗が1つ増えるだけだよ！
-          </div>
-        `;
-      } else {
-        const cCls = m.cancelState === 'animating' ? 'canceling' : (m.cancelState === 'done' ? 'canceled' : '');
-        const leftDen = `${m.p}! · <span class="cancel-term ${cCls}">${rem1}!</span>`;
-        const rightNum = `<span class="cancel-term ${cCls}">${rem1}!</span>`;
-        const rightDen = `${m.q}! · ${m.r}!`;
-        rightFormulaHtml = `
-          <div class="formula-expr">
-            <span class="math">${htmlFrac(`${n}!`, leftDen)} × ${htmlFrac(rightNum, rightDen)}</span>
-            ${m.cancelState === 'done' ? `
-              <span style="font-size:20px; color:var(--indigo);">⟶</span>
+            <span class="math">${htmlFrac(`${n}!`, `${p}!<span class="cancel-term ${cCls}">${remainAfterR}!</span>`)}</span>
+            <span>×</span>
+            <span class="math">${htmlFrac(`<span class="cancel-term ${cCls}">${remainAfterR}!</span>`, `${q}!${r}!`)}</span>
+            ${m1.cancelState === 'done' ? `
+              <span>⟶</span>
               <span class="unified-reveal">
-                <span class="math">${htmlFrac(`${n}!`, `${m.p}!${m.q}!${m.r}!`)} ＝ <strong style="font-size:1.2em;">${totalWays}</strong></span>
+                <span class="math">${htmlFrac(`${n}!`, `${p}!${q}!${r}!`)}</span>
+                <span>＝ ${totalWays}</span>
               </span>
             ` : ''}
           </div>
-          <div style="text-align:center;">
-            <button class="btn ${m.cancelState === 'done' ? 'btn-outline' : 'btn-amber'}" style="padding:8px 15px; font-size:13px;" onclick="triggerCancelAnim()">
-              ${m.cancelState === 'done' ? '↺ 元の式に戻す' : '▶ 約分アニメーションを見る'}
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" style="padding:8px 14px; font-size:13px;" onclick="runCancelAnimation()">
+              ${m1.cancelState === 'done' ? '🔄 もう一度約分アニメーションを見る' : '▶ 約分アニメーションを見る'}
             </button>
           </div>
-          ${m.cancelState === 'done' ? `
-            <div style="font-size:12.5px; font-weight:800; color:var(--indigo-dark); background:var(--indigo-soft); padding:8px 10px; border-radius:10px; text-align:center;">
-              🐶 シバ先生：「${rem1}! 同士がスパッと約分で消えて、分母に各色の個数の階乗だけが残るんだね！」
-            </div>
-          ` : ''}
+        `;
+      } else {
+        rightFormulaHtml = `
+          <div class="formula-expr">
+            <span class="math">${htmlFrac(`${n}!`, `${p}!${q}!`)} ＝ ${totalWays}</span>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; color:var(--text-sub); text-align:center;">
+            2色の公式を3色に広げると、分母に <span class="math"><var>r</var>!</span> が増えるだけなんだね！
+          </div>
         `;
       }
 
-      // 発展：係数・符号をつけるパネル
-      let devBodyHtml = '';
-      if (m.devCoeffOn) {
-        if (m.is3Color) {
-          const v1 = Math.pow(1, m.p);
-          const v2 = Math.pow(2, m.q);
-          const v3 = Math.pow(-1, m.r);
-          const finalC = totalWays * v1 * v2 * v3;
-          devBodyHtml = `
-            <div style="margin-top:16px; padding-top:16px; border-top:2px dashed var(--yellow-border); animation:fadeIn 0.22s ease;">
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-                <div style="font-size:16px; font-weight:900;">
-                  例題：<span class="math">(<var>x</var> + 2<var>y</var> − <var>z</var>)<sup>${n}</sup></span> の ${formatMonoTerm(m.p, m.q, m.r, true)} の項
-                </div>
-                <span class="pill pill-indigo">並べ方 × 3つの累乗 に分解！</span>
-              </div>
-              <div class="four-cards-row">
-                <div class="part-card part-indigo">
-                  <div class="part-title">並べ方（階乗）</div>
-                  <div class="part-main">
-                    <span class="math">${htmlFrac(`${n}!`, `${m.p}!${m.q}!${m.r}!`)}</span>
-                    <strong style="font-size:1.35em; color:var(--indigo-dark);">${totalWays}</strong>
-                  </div>
-                </div>
-                <div class="times-sep">×</div>
-                <div class="part-card part-red">
-                  <div class="part-title">赤：x の累乗</div>
-                  <div class="part-main">
-                    <span class="math">1<sup>${m.p}</sup></span>
-                    <strong style="font-size:1.35em; color:var(--red-dark);">${v1}</strong>
-                  </div>
-                </div>
-                <div class="times-sep">×</div>
-                <div class="part-card part-blue">
-                  <div class="part-title">青：+2y の累乗</div>
-                  <div class="part-main">
-                    <span class="math">2<sup>${m.q}</sup></span>
-                    <strong style="font-size:1.35em; color:var(--blue-dark);">${v2}</strong>
-                  </div>
-                </div>
-                <div class="times-sep">×</div>
-                <div class="part-card part-yellow">
-                  <div class="part-title">黄：−z の累乗</div>
-                  <div class="part-main">
-                    <span class="math">(−1)<sup>${m.r}</sup></span>
-                    <strong style="font-size:1.35em; color:var(--yellow-text);">${v3}</strong>
-                  </div>
-                </div>
-              </div>
-              <div class="combine-box">
-                <div class="combine-eq">
-                  <span style="color:var(--indigo);">${totalWays}</span> ×
-                  <span style="color:var(--red);">${v1}</span> ×
-                  <span style="color:var(--blue);">${v2}</span> ×
-                  <span style="color:var(--yellow-text);">(${v3})</span> ＝
-                  <span class="final-val">${finalC}</span>
-                </div>
-                <div style="margin-top:6px; font-size:16px; font-weight:900; color:var(--green-dark);">
-                  完成した項：${finalC} ${formatMonoTerm(m.p, m.q, m.r, true)}
-                </div>
-              </div>
-              <div class="action-row">
-                <button class="btn btn-primary" onclick="switchMode(2)">
-                  🏆 モード2のミッションで自力チャレンジ →
-                </button>
-              </div>
+      // 発展スイッチ：係数・符号をつける (x + 2y - z)^5 の4枚カード分解
+      const devBodyHtml = m1.devCoeffOn ? `
+        <div style="margin-top:16px; padding-top:16px; border-top:2px dashed var(--yellow-border); animation: fadeIn 0.2s ease;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div style="font-size:15px; font-weight:900; color:var(--text);">
+              例題：${formatTriExpr(1, 1, 2, -1, 1, true, 5)} の ${formatMonoTerm(2, 2, 1, true)} の項の係数は？
             </div>
-          `;
-        } else {
-          const v1 = Math.pow(1, m.p);
-          const v2 = Math.pow(2, m.q);
-          const finalC = totalWays * v1 * v2;
-          devBodyHtml = `
-            <div style="margin-top:16px; padding-top:16px; border-top:2px dashed var(--yellow-border); animation:fadeIn 0.22s ease;">
-              <div style="font-size:16px; font-weight:900; margin-bottom:12px;">
-                例題：<span class="math">(<var>x</var> + 2<var>y</var>)<sup>${n}</sup></span> の ${formatMonoTerm(m.p, m.q, 0, false)} の項
+            <span class="pill pill-indigo">赤2箱・青2箱・黄1箱</span>
+          </div>
+
+          <div class="four-cards-row">
+            <div class="part-card part-indigo">
+              <div class="part-title">並べ方カード</div>
+              <div class="part-main">
+                <span class="math">${htmlFrac('5!', '2!2!1!')}</span>
+                <strong style="font-size:1.35em; color:var(--indigo-dark);">30</strong>
               </div>
-              <div class="four-cards-row">
-                <div class="part-card part-indigo">
-                  <div class="part-title">並べ方</div>
-                  <div class="part-main">${htmlComb(n, m.p)}<strong style="font-size:1.35em; color:var(--indigo-dark);">${totalWays}</strong></div>
-                </div>
-                <div class="times-sep">×</div>
-                <div class="part-card part-red">
-                  <div class="part-title">赤：x の累乗</div>
-                  <div class="part-main"><span class="math">1<sup>${m.p}</sup></span><strong style="font-size:1.35em; color:var(--red-dark);">${v1}</strong></div>
-                </div>
-                <div class="times-sep">×</div>
-                <div class="part-card part-blue">
-                  <div class="part-title">青：+2y の累乗</div>
-                  <div class="part-main"><span class="math">2<sup>${m.q}</sup></span><strong style="font-size:1.35em; color:var(--blue-dark);">${v2}</strong></div>
-                </div>
-              </div>
-              <div class="combine-box">
-                <div class="combine-eq">
-                  <span style="color:var(--indigo);">${totalWays}</span> × <span style="color:var(--red);">${v1}</span> × <span style="color:var(--blue);">${v2}</span> ＝ <span class="final-val">${finalC}</span>
-                </div>
-              </div>
+              <div class="part-sub">箱の選び方は 30通り</div>
             </div>
-          `;
-        }
-      }
+            <div class="times-sep">×</div>
+            <div class="part-card part-red">
+              <div class="part-title">赤カード（x を 2箱）</div>
+              <div class="part-main">
+                <span class="math">1<sup>2</sup></span>
+                <strong style="font-size:1.35em; color:var(--red-dark);">1</strong>
+              </div>
+              <div class="part-sub">(1x)² の係数部分</div>
+            </div>
+            <div class="times-sep">×</div>
+            <div class="part-card part-blue">
+              <div class="part-title">青カード（+2y を 2箱）</div>
+              <div class="part-main">
+                <span class="math">2<sup>2</sup></span>
+                <strong style="font-size:1.35em; color:var(--blue-dark);">4</strong>
+              </div>
+              <div class="part-sub">数字 2 も 2乗 する！</div>
+            </div>
+            <div class="times-sep">×</div>
+            <div class="part-card part-yellow">
+              <div class="part-title">黄カード（−z を 1箱）</div>
+              <div class="part-main">
+                <span class="math">(−1)<sup>1</sup></span>
+                <strong style="font-size:1.35em; color:var(--yellow-text);">−1</strong>
+              </div>
+              <div class="part-sub">符号も忘れずに 1乗！</div>
+            </div>
+          </div>
+
+          <div class="combine-box">
+            <div class="combine-eq">
+              <span style="color:var(--indigo);">30</span> ×
+              <span style="color:var(--red);">1</span> ×
+              <span style="color:var(--blue);">4</span> ×
+              <span style="color:var(--yellow-text);">(−1)</span> ＝
+              <span class="final-val">−120</span>
+            </div>
+            <div style="margin-top:6px; font-size:14.5px; font-weight:900; color:var(--green-dark);">
+              完成した項：−120 ${formatMonoTerm(2, 2, 1, true)}
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" onclick="switchMode(2)">⚡ モード2のミッションで自分で解いてみる →</button>
+            </div>
+          </div>
+        </div>
+      ` : '';
 
       panel.innerHTML = `
         ${renderShibaBanner(shibaMsg, shibaMood)}
@@ -2075,94 +2188,99 @@
         <!-- 上部：モード切替バー ＆ 個数指定パネル -->
         <div class="card accent-indigo">
           <div class="mode-switch-row">
-            <div class="seg-toggle">
-              <button class="seg-toggle-btn ${!m.is3Color ? 'active' : ''}" onclick="setM1ColorMode(false)">2色モード（二項）</button>
-              <button class="seg-toggle-btn ${m.is3Color ? 'active' : ''}" onclick="setM1ColorMode(true)">3色玉モード（多項）</button>
+            <div class="seg-toggle" role="tablist">
+              <button class="seg-toggle-btn ${!is3 ? 'active' : ''}" onclick="setM1ColorMode(false)">2色モード（二項）</button>
+              <button class="seg-toggle-btn ${is3 ? 'active' : ''}" onclick="setM1ColorMode(true)">3色玉モード（多項）</button>
             </div>
-
-            ${m.is3Color ? `
-              <div class="preset-chips">
-                <button class="preset-chip ${m.p===2&&m.q===2&&m.r===1?'active':''}" onclick="applyM1Preset(2,2,1)">基本 (2,2,1)</button>
-                <button class="preset-chip ${m.p===2&&m.q===1&&m.r===1?'active':''}" onclick="applyM1Preset(2,1,1)">4箱 (2,1,1)</button>
-                <button class="preset-chip ${m.p===2&&m.q===2&&m.r===2?'active':''}" onclick="applyM1Preset(2,2,2)">6箱 (2,2,2)</button>
-                <button class="preset-chip ${m.p===3&&m.q===2&&m.r===1?'active':''}" onclick="applyM1Preset(3,2,1)">6箱 (3,2,1)</button>
-              </div>
-            ` : ''}
+            <div class="preset-chips">
+              ${presets.map(pr => {
+                const isAct = pr.p === p && pr.q === q && (!is3 || pr.r === r);
+                return `<button class="preset-chip ${isAct ? 'active' : ''}" onclick="applyM1Preset(${pr.p},${pr.q},${pr.r})">${pr.label}</button>`;
+              }).join('')}
+            </div>
           </div>
 
           <div class="count-panel">
             <div class="count-box c-red">
-              <span class="count-label"><span class="ball-mini red"></span>赤玉 (<span class="math"><var>a</var></span>)</span>
+              <div class="count-label"><span class="ball-mini red"></span> 赤玉 (<span class="math"><var>a</var></span>)</div>
               <div class="stepper">
-                <button class="step-btn" onclick="adjustM1Count('p', -1)" ${m.p <= 0 || n <= (m.is3Color ? 3 : 2) ? 'disabled' : ''}>−</button>
-                <span class="step-val">${m.p}</span>
-                <button class="step-btn" onclick="adjustM1Count('p', 1)" ${n >= 6 ? 'disabled' : ''}>＋</button>
+                <button class="step-btn" ${p <= 1 ? 'disabled' : ''} onclick="adjustM1Count('p', -1)">−</button>
+                <span class="step-val">${p}</span>
+                <button class="step-btn" ${n >= 6 ? 'disabled' : ''} onclick="adjustM1Count('p', 1)">＋</button>
               </div>
             </div>
+
             <div class="count-box c-blue">
-              <span class="count-label"><span class="ball-mini blue"></span>青玉 (<span class="math"><var>b</var></span>)</span>
+              <div class="count-label"><span class="ball-mini blue"></span> 青玉 (<span class="math"><var>b</var></span>)</div>
               <div class="stepper">
-                <button class="step-btn" onclick="adjustM1Count('q', -1)" ${m.q <= 0 || n <= (m.is3Color ? 3 : 2) ? 'disabled' : ''}>−</button>
-                <span class="step-val">${m.q}</span>
-                <button class="step-btn" onclick="adjustM1Count('q', 1)" ${n >= 6 ? 'disabled' : ''}>＋</button>
+                <button class="step-btn" ${q <= 1 ? 'disabled' : ''} onclick="adjustM1Count('q', -1)">−</button>
+                <span class="step-val">${q}</span>
+                <button class="step-btn" ${n >= 6 ? 'disabled' : ''} onclick="adjustM1Count('q', 1)">＋</button>
               </div>
             </div>
-            ${m.is3Color ? `
+
+            ${is3 ? `
               <div class="count-box c-yellow">
-                <span class="count-label"><span class="ball-mini yellow"></span>黄玉 (<span class="math"><var>c</var></span>)</span>
+                <div class="count-label"><span class="ball-mini yellow"></span> 黄玉 (<span class="math"><var>c</var></span>)</div>
                 <div class="stepper">
-                  <button class="step-btn" onclick="adjustM1Count('r', -1)" ${m.r <= 0 || n <= 3 ? 'disabled' : ''}>−</button>
-                  <span class="step-val">${m.r}</span>
-                  <button class="step-btn" onclick="adjustM1Count('r', 1)" ${n >= 6 ? 'disabled' : ''}>＋</button>
+                  <button class="step-btn" ${r <= 1 ? 'disabled' : ''} onclick="adjustM1Count('r', -1)">−</button>
+                  <span class="step-val">${r}</span>
+                  <button class="step-btn" ${n >= 6 ? 'disabled' : ''} onclick="adjustM1Count('r', 1)">＋</button>
                 </div>
               </div>
             ` : ''}
           </div>
 
           <div class="target-summary">
-            <div>
-              式：<span class="math" style="font-size:18px; color:var(--indigo-dark);">(${m.is3Color ? '<var>a</var> + <var>b</var> + <var>c</var>' : '<var>a</var> + <var>b</var>'})<sup>${n}</sup></span>
-              　／　合計 <strong>${n}箱</strong>
+            <div>式：${exprTop} の ${termHtml} を作ろう！</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="pill pill-indigo">合計 ${n}箱</span>
+              <span class="pill pill-yellow">並べ方 ${totalWays}通り</span>
             </div>
-            <div>目標の項：<span style="font-size:18px; color:var(--text);">${formatAbcTerm(m.p, m.q, m.r, m.is3Color)}</span></div>
           </div>
         </div>
 
         <!-- 中央：箱選びステップ・シミュレーター -->
-        <div class="card accent-green">
+        <div class="card ${m1.step === 1 ? 'accent-red' : (m1.step === 2 ? 'accent-blue' : 'accent-green')}">
           <div class="card-header">
             <h2 class="card-title">📦 箱選びステップ・シミュレーター</h2>
-            <div class="step-pills">
-              <span class="step-pill ${m.step === 1 ? 'active-red' : 'done'}">Step 1: 赤玉(a)を置く</span>
-              ${m.is3Color ? `<span class="step-pill ${m.step === 2 ? 'active-blue' : (m.step === 3 ? 'done' : '')}">Step 2: 青玉(b)を置く</span>` : ''}
-              <span class="step-pill ${m.step === 3 ? 'done' : ''}">完成！(残りは自動で${m.is3Color ? '黄玉c' : '青玉b'})</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline" style="padding:7px 12px; font-size:12.5px;" onclick="randomCompleteM1()">🎲 ランダム完成</button>
+              <button class="btn btn-outline" style="padding:7px 12px; font-size:12.5px;" onclick="resetM1Interactive()">🔄 リセット</button>
             </div>
           </div>
 
-          ${liveBanner}
+          <div class="step-pills">
+            <span class="step-pill ${m1.step === 1 ? 'active-red' : 'done'}">Step 1：赤玉(a)を ${p}個 置く</span>
+            ${is3 ? `
+              <span class="step-pill ${m1.step === 2 ? 'active-blue' : (m1.step === 3 ? 'done' : '')}">Step 2：残り ${remainAfterR}箱に青玉(b)を ${q}個 置く</span>
+              <span class="step-pill ${m1.step === 3 ? 'done' : ''}">Step 3：残り ${r}箱は自動で黄玉(c)！</span>
+            ` : `
+              <span class="step-pill ${m1.step === 3 ? 'done' : ''}">Step 2：残り ${q}箱は自動で青玉(b)！</span>
+            `}
+          </div>
+
+          ${liveBannerHtml}
 
           <div class="sim-boxes-row">
-            ${m.boxes.map((val, idx) => {
-              const isEmpty = val === null;
-              const isGlow = isEmpty && m.step === 2;
-              const isLocked = m.step === 3 || (m.step === 2 && val === 'r');
+            ${m1.boxes.map((val, idx) => {
               const slotCls = val === 'r' ? 'ball-red' : (val === 'b' ? 'ball-blue' : (val === 'y' ? 'ball-yellow' : ''));
-              const slotTxt = val === 'r' ? 'a' : (val === 'b' ? 'b' : (val === 'y' ? 'c' : '?'));
+              const slotText = val === 'r' ? 'a' : (val === 'b' ? 'b' : (val === 'y' ? 'c' : '?'));
+              const isLocked = m1.step === 3 || isAutoFilling || (m1.step === 2 && val === 'r');
+              const isGlow = isAutoFilling && val === null;
               return `
                 ${idx > 0 ? `<span class="sim-times">×</span>` : ''}
-                <div class="ball-box ${isGlow ? 'glow-remaining' : ''} ${isLocked ? 'locked' : ''}" onclick="clickM1Box(${idx})">
-                  <span class="ball-box-num">${idx + 1}箱目</span>
-                  <div class="ball-slot ${slotCls}">${slotTxt}</div>
+                <div class="ball-box ${isLocked ? 'locked' : ''} ${isGlow ? 'glow-remaining' : ''}" onclick="clickM1Box(${idx})">
+                  <div class="ball-box-num">箱 ${idx + 1}</div>
+                  <div class="ball-slot ${slotCls}">${slotText}</div>
                 </div>
               `;
             }).join('')}
           </div>
 
           <div class="action-row">
-            <button class="btn btn-outline" onclick="resetM1Boxes(); renderMode1();">🔄 最初から置き直す</button>
-            <button class="btn btn-primary" onclick="autoPlaceM1()">🎲 おまかせで1通り置く</button>
             <button class="btn btn-outline" onclick="toggleM1Patterns()">
-              ${m.showPatterns ? '🔼 全パターン一覧を閉じる' : `📋 全パターン一覧を見る（${totalWays}通り）`}
+              ${m1.showPatterns ? '🔼 全パターン一覧を閉じる' : `📋 全パターン一覧を表示（${totalWays}通り）`}
             </button>
           </div>
 
@@ -2172,34 +2290,37 @@
         <!-- 下部：式の一致パネル -->
         <div class="card accent-blue">
           <div class="card-header">
-            <h2 class="card-title">🔗 式の一致パネル（箱選び ＝ 階乗公式）</h2>
+            <h2 class="card-title">🔗 「箱選び」と「階乗公式」はまったく同じ！</h2>
+            <span class="pill pill-green">どちらも ${totalWays} 通り</span>
           </div>
 
           <div class="formula-grid">
             <div class="formula-box">
-              <div class="formula-box-title">📦 2段階の箱選び（Cのかけ算）</div>
+              <div class="formula-box-title">${is3 ? '① 2段階の箱選び（組合せの掛け算）' : '① 箱選び（組合せ）'}</div>
               <div class="formula-expr">
-                ${m.is3Color ? `
-                  <span class="hl-step-part ${m.step >= 2 ? 'done-red' : ''}">${htmlComb(n, m.p)}</span>
+                ${is3 ? `
+                  <span class="hl-step-part ${m1.step >= 2 ? 'done-red' : ''}">${htmlComb(n, p)}</span>
                   <span>×</span>
-                  <span class="hl-step-part ${m.step >= 3 ? 'done-blue' : ''}">${htmlComb(rem1, m.q)}</span>
+                  <span class="hl-step-part ${m1.step >= 3 ? 'done-blue' : ''}">${htmlComb(remainAfterR, q)}</span>
                   <span>×</span>
-                  <span class="hl-step-part ${m.step >= 3 ? 'done-yellow' : ''}">${htmlComb(m.r, m.r)}</span>
-                  <span>＝ ${c1Val} × ${c2Val} × 1 ＝ <strong style="color:var(--indigo-dark); font-size:1.2em;">${totalWays}</strong></span>
+                  <span class="hl-step-part ${m1.step >= 3 ? 'done-yellow' : ''}">${htmlComb(r, r)}</span>
+                  <span>＝ ${c1Val} × ${c2Val} × 1 ＝ <strong>${totalWays}</strong></span>
                 ` : `
-                  <span class="hl-step-part ${m.step >= 3 ? 'done-red' : ''}">${htmlComb(n, m.p)}</span>
+                  <span class="hl-step-part ${m1.step >= 3 ? 'done-red' : ''}">${htmlComb(n, p)}</span>
                   <span>×</span>
-                  <span class="hl-step-part ${m.step >= 3 ? 'done-blue' : ''}">${htmlComb(m.q, m.q)}</span>
-                  <span>＝ ${c1Val} × 1 ＝ <strong style="color:var(--indigo-dark); font-size:1.2em;">${totalWays}</strong></span>
+                  <span class="hl-step-part ${m1.step >= 3 ? 'done-blue' : ''}">${htmlComb(q, q)}</span>
+                  <span>＝ ${c1Val} × 1 ＝ <strong>${totalWays}</strong></span>
                 `}
               </div>
-              <div style="font-size:12px; font-weight:700; color:var(--text-sub); text-align:center;">
-                ${m.is3Color ? '赤の箱を選び、残った箱から青を選ぶだけ！最後の黄は自動で1通り。' : '赤の箱を選べば、残りの青は自動で1通りに決まるよ。'}
+              <div style="font-size:12.5px; font-weight:700; color:var(--text-sub); text-align:center;">
+                ${is3
+                  ? `まず${n}箱から赤${p}箱、次に残り${remainAfterR}箱から青${q}箱を選ぶ掛け算だよ！`
+                  : `${n}箱から赤${p}箱を選べば、残り${q}箱は自動的に青に決まるよ！`}
               </div>
             </div>
 
             <div class="formula-box">
-              <div class="formula-box-title">✨ 階乗公式（約分でスッキリ！）</div>
+              <div class="formula-box-title">② 階乗公式（同じ色の個数の階乗で割る）</div>
               ${rightFormulaHtml}
             </div>
           </div>
@@ -2208,12 +2329,12 @@
         <!-- 発展スイッチ：係数・符号をつける -->
         <div class="dev-toggle-card">
           <div class="dev-switch-bar">
-            <button class="switch-btn" onclick="toggleDevCoeff()">
-              <span class="switch-track ${m.devCoeffOn ? 'on' : ''}"><span class="switch-thumb"></span></span>
-              <span>🎛️ 発展：係数・符号をつける</span>
+            <button class="switch-btn" onclick="toggleM1DevCoeff()">
+              <span class="switch-track ${m1.devCoeffOn ? 'on' : ''}"><span class="switch-thumb"></span></span>
+              <span>🎛️ 発展：係数・符号をつける（${formatTriExpr(1, 1, 2, -1, 1, true, 5)}）</span>
             </button>
-            <span style="font-size:12.5px; font-weight:700; color:var(--text-sub);">
-              ONにすると ${m.is3Color ? '(x + 2y − z)⁵' : '(x + 2y)⁵'} の4枚カード分解が見えるよ
+            <span style="font-size:12.5px; font-weight:800; color:var(--yellow-text);">
+              ONにすると4枚カード分解が見えるよ！
             </span>
           </div>
           ${devBodyHtml}
@@ -2222,7 +2343,7 @@
     }
 
     /* =====================================================================
-       6. モード2：サブタブ1「🏆 自分で解くミッション（全4問）」
+       6. モード2：サブタブ1「🏆 自分で解くミッション（全4問）」操作関数
     ===================================================================== */
     function selectMission(idx) {
       state.m2.activeMissionIdx = idx;
@@ -2230,8 +2351,7 @@
     }
 
     function pickMissionBox(bIdx, color) {
-      const idx = state.m2.activeMissionIdx;
-      const pr = state.m2.missionProgress[idx];
+      const pr = state.m2.missionProgress[state.m2.activeMissionIdx];
       if (pr.step1Done) return;
       pr.boxes[bIdx] = color;
       pr.step1Shake = false;
@@ -2242,26 +2362,25 @@
       const idx = state.m2.activeMissionIdx;
       const m = MISSIONS[idx];
       const pr = state.m2.missionProgress[idx];
+      const curP = pr.boxes.filter(x => x === 'r').length;
+      const curQ = pr.boxes.filter(x => x === 'b').length;
+      const curR = pr.boxes.filter(x => x === 'y').length;
 
-      if (pr.boxes.includes(null)) {
+      if (pr.boxes.some(x => x === null)) {
         pr.step1Shake = true;
-        pr.step1Msg = '❌ まだ選んでいない箱があるよ！すべての箱から1つずつ選んでね。';
+        pr.step1Msg = '❌ まだ選んでいない箱があるよ！すべての箱から1つずつ選ぼう。';
         pr.shibaMood = 'thinking';
-        pr.shibaMsg = '空っぽの箱が残っているよ。すべての箱から1つずつ選んでから判定しよう！';
+        pr.shibaMsg = 'すべてのカッコの箱から1つずつ選ぶ必要があるよ！空の箱を埋めてみよう。';
         renderMode2();
         return;
       }
 
-      const cp = pr.boxes.filter(x => x === 'r').length;
-      const cq = pr.boxes.filter(x => x === 'b').length;
-      const cr = pr.boxes.filter(x => x === 'y').length;
-
-      if (cp === m.p && cq === m.q && cr === m.r) {
+      if (curP === m.p && curQ === m.q && curR === m.r) {
         pr.step1Done = true;
         pr.step1Shake = false;
-        pr.step1Msg = `⭕ 正解！ 赤 ${m.p}箱・青 ${m.q}箱・黄 ${m.r}箱 で目標の項ができたね！`;
+        pr.step1Msg = `⭕ 正解！ 赤 ${m.p}箱・青 ${m.q}箱・黄 ${m.r}箱 を選べば ${formatMonoTerm(m.p, m.q, m.r, m.hasZ)} ができるね！`;
         pr.shibaMood = 'happy';
-        pr.shibaMsg = 'ナイス！STEP 1 クリアだよ！次はSTEP 2で4枚のカードに数を入れよう！';
+        pr.shibaMsg = 'ナイス！STEP 1 クリアだね！次はSTEP 2で4枚のカードにそれぞれ数を入力してみよう！';
         launchConfetti(28);
         renderMode2();
         setTimeout(() => {
@@ -2270,9 +2389,9 @@
         }, 80);
       } else {
         pr.step1Shake = true;
-        pr.step1Msg = `❌ できた項が目標と違うみたい！赤・青・黄の個数を調整してみよう。`;
+        pr.step1Msg = `❌ 選んだ個数が目標と違うみたい！「${m.targetText}」になるように箱の選び方を調整しよう。`;
         pr.shibaMood = 'thinking';
-        pr.shibaMsg = 'おしい！目標の「' + m.targetText + '」になるように、各箱の選び方を変えてみよう。';
+        pr.shibaMsg = 'おしい！それぞれの文字（や定数）を何箱ずつ選べば目標の項になるか、もう一回数えてみよう！';
         renderMode2();
       }
     }
@@ -2284,7 +2403,7 @@
       const all = generatePermutations(m.p, m.q, m.r);
       if (all.length <= 1) return;
       const curKey = pr.boxes.join('');
-      const others = all.filter(p => p.join('') !== curKey);
+      const others = all.filter(pat => pat.join('') !== curKey);
       pr.boxes = others[Math.floor(Math.random() * others.length)].slice();
       pr.shuffledNote = true;
       renderMode2();
@@ -2297,7 +2416,8 @@
     }
 
     function onMissionInput(field, val) {
-      state.m2.missionProgress[state.m2.activeMissionIdx][field] = val;
+      const pr = state.m2.missionProgress[state.m2.activeMissionIdx];
+      pr[field] = val;
     }
 
     function toggleMissionHint() {
@@ -2323,42 +2443,46 @@
 
       pr.shakeCards = { comb: false, c1: false, c2: false, c3: false };
 
-      if (vComb === ansComb) { pr.stComb = 'ok'; pr.msgComb = '⭕ 正解！'; }
-      else {
+      if (vComb === ansComb) {
+        pr.stComb = 'ok'; pr.msgComb = '⭕ 正解！';
+      } else {
         pr.stComb = 'ng'; pr.shakeCards.comb = true;
         pr.msgComb = vComb === fact(m.n)
-          ? '❌ 分母の階乗で割り忘れていないかな？'
-          : '❌ 階乗の約分をもう一度確認しよう！';
+          ? '❌ 同じ色の個数の階乗で割るのを忘れずに！'
+          : '❌ 並べ方の数（階乗公式）を見直してみよう！';
       }
 
-      if (v1 === ans1) { pr.st1 = 'ok'; pr.msg1 = '⭕ 正解！'; }
-      else {
+      if (v1 === ans1) {
+        pr.st1 = 'ok'; pr.msg1 = '⭕ 正解！';
+      } else {
         pr.st1 = 'ng'; pr.shakeCards.c1 = true;
         pr.msg1 = (v1 === m.c1 && m.p > 1)
-          ? `❌ 係数 ${m.c1} も ${m.p}乗 しよう！`
-          : `❌ 1つ目の係数を ${m.p}乗 した値を入れよう。`;
+          ? `❌ 累乗忘れに注意！${m.c1} を ${m.p}回 掛けよう。`
+          : '❌ 1つ目の係数を赤箱の個数ぶん累乗しよう！';
       }
 
-      if (v2 === ans2) { pr.st2 = 'ok'; pr.msg2 = '⭕ 正解！'; }
-      else {
+      if (v2 === ans2) {
+        pr.st2 = 'ok'; pr.msg2 = '⭕ 正解！';
+      } else {
         pr.st2 = 'ng'; pr.shakeCards.c2 = true;
-        if (v2 === -ans2) pr.msg2 = `❌ 符号に注意！マイナスを ${m.q}回 掛けるよ。`;
-        else if (Math.abs(v2) === m.c2 && m.q > 1) pr.msg2 = `❌ 係数 ${m.c2} も ${m.q}乗 しよう！`;
-        else pr.msg2 = `❌ 2つ目の係数を符号ごと ${m.q}乗 しよう。`;
+        if (v2 === -ans2) pr.msg2 = `❌ 符号ミスに注意！マイナスを ${m.q}回 掛けるよ。`;
+        else if (Math.abs(v2) === m.c2 && m.q > 1) pr.msg2 = `❌ 累乗忘れに注意！数字 ${m.c2} も ${m.q}乗 しよう。`;
+        else pr.msg2 = '❌ 2つ目の係数を符号ごと青箱の個数ぶん累乗しよう！';
       }
 
-      if (v3 === ans3) { pr.st3 = 'ok'; pr.msg3 = '⭕ 正解！'; }
-      else {
+      if (v3 === ans3) {
+        pr.st3 = 'ok'; pr.msg3 = '⭕ 正解！';
+      } else {
         pr.st3 = 'ng'; pr.shakeCards.c3 = true;
-        if (v3 === -ans3) pr.msg3 = `❌ 符号に注意！マイナスを ${m.r}回 掛けるよ。`;
-        else if (Math.abs(v3) === m.c3 && m.r > 1) pr.msg3 = `❌ 数字 ${m.c3} も ${m.r}乗 しよう！`;
-        else pr.msg3 = `❌ 3つ目の係数を符号ごと ${m.r}乗 しよう。`;
+        if (v3 === -ans3) pr.msg3 = `❌ 符号ミスに注意！マイナスを ${m.r}回 掛けるよ。`;
+        else if (Math.abs(v3) === m.c3 && m.r > 1) pr.msg3 = `❌ 累乗忘れに注意！数字 ${m.c3} も ${m.r}乗 しよう。`;
+        else pr.msg3 = '❌ 3つ目の係数を符号ごと黄箱の個数ぶん累乗しよう！';
       }
 
       if (pr.stComb === 'ok' && pr.st1 === 'ok' && pr.st2 === 'ok' && pr.st3 === 'ok') {
         pr.step2Done = true;
         pr.shibaMood = 'happy';
-        pr.shibaMsg = '4枚のカードすべて完璧！さあ、STEP 3 で4つの数を合体しよう！';
+        pr.shibaMsg = '4枚のカードすべて完璧！さあ、STEP 3 でこれらを掛け合わせて合体しよう！';
         launchConfetti(32);
         renderMode2();
         setTimeout(() => {
@@ -2367,7 +2491,7 @@
         }, 80);
       } else {
         pr.shibaMood = 'thinking';
-        pr.shibaMsg = '赤枠のカードを見直してみよう！累乗忘れとマイナスの回数チェックがポイントだよ。';
+        pr.shibaMsg = '赤枠のカードをチェックしてみよう！数字の累乗忘れや、マイナスの回数に気をつけてね。';
         renderMode2();
       }
     }
@@ -2377,11 +2501,11 @@
       const m = MISSIONS[idx];
       const pr = state.m2.missionProgress[idx];
 
-      const aC = multinomial(m.n, m.p, m.q, m.r);
-      const a1 = Math.pow(m.c1, m.p);
-      const a2 = Math.pow(m.s2 * m.c2, m.q);
-      const a3 = Math.pow(m.s3 * m.c3, m.r);
-      const ansFinal = aC * a1 * a2 * a3;
+      const ansComb = multinomial(m.n, m.p, m.q, m.r);
+      const ans1 = Math.pow(m.c1, m.p);
+      const ans2 = Math.pow(m.s2 * m.c2, m.q);
+      const ans3 = Math.pow(m.s3 * m.c3, m.r);
+      const ansFinal = ansComb * ans1 * ans2 * ans3;
       const vFinal = parseNumInput(pr.inFinal);
 
       if (vFinal === ansFinal) {
@@ -2390,26 +2514,30 @@
         pr.step3Msg = `🎉 大正解！ 最終係数は ${ansFinal} だね！`;
         state.m2.clearedSet[idx] = true;
         updateHeaderMeter();
-        const allDone = state.m2.clearedSet.every(Boolean);
+        const allCleared = state.m2.clearedSet.every(Boolean);
         pr.shibaMood = 'happy';
-        pr.shibaMsg = allDone
-          ? 'すごい！！全4問のミッションを完全制覇したね！多項展開マスター認定だよ！'
-          : '見事ミッションクリア！STEP 4 でよくあるミスも確認して、次のミッションへ進もう！';
-        launchConfetti(allDone ? 115 : 75);
+        pr.shibaMsg = allCleared
+          ? 'すごい！！全4問完全制覇おめでとう！「クリアページへ進む！」ボタンからまとめと確認フォームへ行こう！'
+          : '見事ミッションクリア！下の「よくあるミスと比較」も確認して、次のミッションへ進もう！';
+        launchConfetti(allCleared ? 110 : 75);
         renderMode2();
       } else {
         pr.step3Shake = true;
-        pr.step3Msg = vFinal === -ansFinal
+        pr.step3Msg = (vFinal === -ansFinal)
           ? '❌ 惜しい！符号（＋ / −）だけ逆になっているよ！'
-          : `❌ 計算をもう一度確認しよう！ ${aC} × ${a1} × (${a2}) × (${a3})`;
+          : `❌ 計算が違うみたい！ ${ansComb} × ${ans1} × (${ans2}) × (${ans3}) をもう一度確認しよう。`;
         pr.shibaMood = 'thinking';
-        pr.shibaMsg = 'あと一歩！4つの数の掛け算と符号を落ち着いて計算してみよう。';
+        pr.shibaMsg = 'あと一歩！4つの数の掛け算と符号を落ち着いて見直してみよう。';
         renderMode2();
       }
     }
 
     function goNextMission() {
-      state.m2.activeMissionIdx = (state.m2.activeMissionIdx + 1) % MISSIONS.length;
+      const cur = state.m2.activeMissionIdx;
+      let next = state.m2.clearedSet.findIndex((c, i) => !c && i > cur);
+      if (next === -1) next = state.m2.clearedSet.findIndex(c => !c);
+      if (next === -1) next = (cur + 1) % MISSIONS.length;
+      state.m2.activeMissionIdx = next;
       renderMode2();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2447,9 +2575,12 @@
         html += `
           <div class="all-clear-banner">
             <div style="font-size:21px; font-weight:900; color:#B45309; margin-bottom:4px;">🏆 全4問制覇！多項展開マスター認定</div>
-            <div style="font-size:13.5px; font-weight:700; color:var(--text-sub);">
-              ノーヒントの最終ミッションまで自力で完全制覇！3色玉の箱選びと4枚カード分解をマスターしたね！
+            <div style="font-size:13.5px; font-weight:700; color:var(--text-sub); margin-bottom:12px;">
+              ノーヒントの最終ミッションまで自力で完全制覇！まとめと確認フォームへ進もう！
             </div>
+            <button class="btn btn-amber" style="font-size:15px; padding:12px 24px;" onclick="switchMode(3)">
+              🏆 クリアページへ進む！（まとめ＆確認フォーム）→
+            </button>
           </div>
         `;
       }
@@ -2733,7 +2864,11 @@
             </div>
 
             <div class="action-row" style="margin-top:16px;">
-              <button class="btn btn-primary" onclick="goNextMission()">次のミッションへ進む →</button>
+              ${allCleared ? `
+                <button class="btn btn-amber" onclick="switchMode(3)">🏆 クリアページへ進む！ →</button>
+              ` : `
+                <button class="btn btn-primary" onclick="goNextMission()">次のミッションへ進む →</button>
+              `}
               <button class="btn btn-outline" onclick="resetCurrentMission()">🔄 もう一度解き直す</button>
             </div>
           </div>
@@ -2741,6 +2876,127 @@
       }
 
       body.innerHTML = html;
+    }
+
+    /* =====================================================================
+       7.5. クリアページ（GOAL画面 ＆ Googleフォーム専用エリア）
+    ===================================================================== */
+    function buildEmbedUrl(url) {
+      if (!url) return '';
+      if (url.includes('docs.google.com/forms')) {
+        return url.includes('embedded=true') ? url : url + (url.includes('?') ? '&' : '?') + 'embedded=true';
+      }
+      return url;
+    }
+
+    function renderGoalPage() {
+      const panel = document.getElementById('panel-goal');
+      const formUrl = GOOGLE_FORM_URL.trim();
+      const embedUrl = buildEmbedUrl(formUrl);
+
+      const logCards = MISSIONS.map(m => {
+        const ans = multinomial(m.n, m.p, m.q, m.r) * Math.pow(m.c1, m.p) * Math.pow(m.s2 * m.c2, m.q) * Math.pow(m.s3 * m.c3, m.r);
+        return `
+          <div class="goal-log-card">
+            <div style="font-size:11px; font-weight:900; color:var(--green-dark);">✓ ${m.code}</div>
+            <div class="goal-log-expr">${m.short}</div>
+            <div class="goal-log-ans">係数：${ans}</div>
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="goal-wrap">
+          <!-- 1. 全4問制覇お祝いカード -->
+          <div class="goal-hero">
+            <div class="goal-crown">👑</div>
+            <div style="font-size:12px; font-weight:900; letter-spacing:0.1em; color:var(--yellow-text); margin-bottom:4px;">
+              ALL 4 MISSIONS CLEARED!
+            </div>
+            <h2 style="font-size:25px; font-weight:900; color:var(--text); margin-bottom:14px;">
+              全4問完全制覇おめでとう！
+            </h2>
+            <div style="max-width:560px; margin:0 auto 14px; text-align:left;">
+              ${renderShibaBanner('すごい！！ノーヒントの最終ミッションまで自力でクリアしたね！3色玉の箱選びと4枚カード分解、もうバッチリ使いこなせているよ！', 'happy')}
+            </div>
+            <button class="btn btn-amber" onclick="launchConfetti(90)">🎉 紙吹雪をもう一回鳴らす！</button>
+          </div>
+
+          <!-- 2. ミッション制覇ログ -->
+          <div class="card accent-green">
+            <div class="card-header">
+              <h3 class="card-title">🏅 ミッション制覇ログ</h3>
+            </div>
+            <div class="goal-log-grid">${logCards}</div>
+          </div>
+
+          <!-- 3. 今日の発見まとめ（多項定理の3ポイント） -->
+          <div class="card accent-indigo">
+            <div class="card-header">
+              <h3 class="card-title">📌 今日の発見まとめ（多項定理の3ポイント）</h3>
+            </div>
+            <div class="summary-list">
+              <div class="summary-row">
+                <span class="summary-num">1</span>
+                <div>
+                  <div style="font-size:14px; font-weight:900; margin-bottom:2px;">3色になっても考え方は「箱選び」のまま</div>
+                  <div style="font-size:13px; color:var(--text-sub); font-weight:600;">多項定理は新しい別単元ではなく、二項定理の箱選びを3色に広げた延長だよ。</div>
+                </div>
+              </div>
+              <div class="summary-row">
+                <span class="summary-num">2</span>
+                <div>
+                  <div style="font-size:14px; font-weight:900; margin-bottom:2px;">2段階の組合せの掛け算は、約分でスッキリ <span class="math">${htmlFrac('<var>n</var>!', '<var>p</var>!<var>q</var>!<var>r</var>!')}</span> になる</div>
+                  <div style="font-size:13px; color:var(--text-sub); font-weight:600;">同じ色の個数の階乗で割るだけで、並べ方の総数が一発で求められるんだね。</div>
+                </div>
+              </div>
+              <div class="summary-row">
+                <span class="summary-num">3</span>
+                <div>
+                  <div style="font-size:14px; font-weight:900; margin-bottom:2px;">係数は「4つのパーツ」に分けるとミスしない</div>
+                  <div style="font-size:13px; color:var(--text-sub); font-weight:600;">「並べ方 × 1つ目の累乗 × 2つ目の累乗 × 3つ目の累乗」に分解すれば、累乗忘れも符号ミスも防げるよ！</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. ラスト確認テスト（Googleフォーム専用エリア） -->
+          <div class="card accent-blue">
+            <div class="card-header">
+              <h3 class="card-title">📝 ラスト確認テスト（Googleフォーム）</h3>
+            </div>
+
+            ${formUrl ? `
+              <div style="margin-bottom:14px;">
+                <a href="${formUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%; font-size:15px; padding:13px 20px; text-decoration:none;">
+                  📝 別タブでGoogleフォームを開く ↗
+                </a>
+              </div>
+              <iframe class="form-iframe" src="${embedUrl}" title="ラスト確認テスト">読み込んでいます…</iframe>
+              <p style="font-size:12.5px; color:var(--text-sub); font-weight:700; text-align:center; margin-top:10px;">
+                ※短縮URLなどでこの枠内に表示されない場合は、上のボタンから別タブで開いて回答してね！
+              </p>
+            ` : `
+              <div class="form-placeholder">
+                <div style="font-size:30px; margin-bottom:8px;">📋</div>
+                <div style="font-size:15px; font-weight:900; color:var(--text); margin-bottom:6px;">
+                  Googleフォーム挿入エリア（URL未設定）
+                </div>
+                <p style="font-size:13px; color:var(--text-sub); font-weight:600; line-height:1.6;">
+                  先生向けメモ：HTMLコード内の <code style="background:#E2E8F0; padding:2px 6px; border-radius:4px; font-family:monospace;">const GOOGLE_FORM_URL = "";</code> に<br />
+                  GoogleフォームのURLを貼り付けると、ここに埋め込みフォームと別タブボタンが自動で表示されます。
+                </p>
+              </div>
+            `}
+          </div>
+
+          <!-- 5. フッターボタン -->
+          <div class="action-row" style="margin-top:20px;">
+            <button class="btn btn-outline" onclick="switchMode(1)">← 箱選びラボに戻る</button>
+            <button class="btn btn-outline" onclick="switchMode(2)">← ミッション一覧に戻る</button>
+          </div>
+        </div>
+      `;
     }
 
     /* =====================================================================
